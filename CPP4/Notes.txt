@@ -1,0 +1,331 @@
+The creation of these notes involved generating using LLM by this prompt text:
+
+" I want to add a txt file that fully covers each term and specifically where it is used:
+Operator Overloading - what it is, used in (file x, func y)
+Friend functions
+Inline vs Outline
+Operator[], operator(), conversions, static, etc.
+"
+
+===========================================================
+
+Project 4 — Operator Overloading Concept Coverage Notes
+===========================================================
+
+1. Operator Overloading
+-----------------------
+What it is:
+Redefining how built-in operators (+, -, [], (), <<, etc.) work for user-defined classes.
+
+Where used:
+- Grade.hpp / Grade.cpp
+  - operator+, operator-, operator*, operator/
+  - operator==, !=, <, >, <=, >=
+  - operator++, operator--
+  - operator<< (stream output)
+
+- Student.hpp / Student.cpp
+  - operator[]
+  - operator()
+  - operator+, operator*
+  - operator<< (friend)
+
+Purpose:
+- Improve readability (grade1 + grade2 instead of addGrade())
+- Enable natural syntax for objects
+
+===========================================================
+
+2. Encapsulation
+----------------
+What it is:
+Hiding internal data and exposing controlled access via methods.
+
+Where used:
+- Grade.hpp
+  - private: score
+- Student.hpp
+  - private: name, id, grades, courses
+
+Purpose:
+- Prevent invalid state changes
+- Force controlled modification via operators/methods
+
+===========================================================
+
+3. Inline vs Outline Functions
+------------------------------
+What it is:
+
+Inline:
+- Defined in .hpp
+- Usually small functions
+
+Outline:
+- Defined in .cpp
+- Complex logic
+
+Where used:
+- Inline:
+  - Student getters: getName(), getStudentID(), getGradeCount()
+  - Grade getters: getScore()
+
+- Outline:
+  - Student.cpp:
+    - operator[]
+    - operator()
+    - addGrade()
+    - calculateGPA()
+  - Grade.cpp:
+    - clamp()
+    - all operator overload implementations
+
+Why inline:
+- No function call overhead
+- Faster execution
+- Simple accessors
+
+Why outline:
+- Keeps headers clean
+- Better compile time scaling
+- Used for logic-heavy code
+
+===========================================================
+
+4. Friend Functions
+--------------------
+What it is:
+Functions that can access private members of a class without being part of it.
+
+Where used:
+- Grade.hpp
+  - operator<<(ostream&, const Grade&)
+- Student.hpp
+  - compareByAverage(...)
+  - haveSameGPA(...)
+
+Purpose:
+- Allow external operators (like <<)
+- Enable symmetric operations without exposing internals
+- Keep class interface clean
+
+===========================================================
+
+5. operator[]
+--------------
+What it is:
+Allows array-like access to objects.
+
+Where used:
+- Student.cpp / Student.hpp
+
+Implementations:
+- Grade& operator[](int index)
+- Grade& operator[](const std::string& courseName)
+
+Purpose:
+- Access grades like arrays: student[0]
+- Access by key-like string: student["Math"]
+
+Behavior:
+- Throws std::out_of_range on invalid access
+
+===========================================================
+
+6. operator()
+--------------
+What it is:
+Allows function-call syntax on objects.
+
+Where used:
+- Student.cpp
+
+Overloads:
+- student() → full average
+- student(int n) → average of first n grades
+- student(int start, int end) → range average
+- student(int index, double weight) → weighted average
+
+Purpose:
+- Provide multiple “calculation modes”
+- Make object behave like callable function
+
+===========================================================
+
+7. Explicit Conversion Operators
+--------------------------------
+What it is:
+Allows converting object to primitive types explicitly.
+
+Where used:
+- Grade.hpp / Grade.cpp
+
+Conversions:
+- operator int()
+- operator double()
+- operator std::string()
+
+Purpose:
+- Extract numeric or letter representation
+- Avoid implicit unsafe conversions (because explicit)
+
+Example:
+- (int)grade
+- (double)grade
+- (std::string)grade → "A", "B", etc.
+
+===========================================================
+
+8. Static Members
+-----------------
+What it is:
+Variables shared across all instances of a class.
+
+Where used:
+- Grade:
+  - totalGradesCreated
+- Student:
+  - totalStudentsCreated
+  - currentStudentCount
+
+Purpose:
+- Track global statistics
+- Not tied to individual objects
+
+===========================================================
+
+9. STL Algorithms
+-----------------
+What it is:
+Built-in C++ algorithms for collections.
+
+Where used:
+- Student.cpp
+
+Examples:
+- std::count_if → count passing grades
+- std::max_element → highest grade
+- std::min_element → lowest grade
+
+Purpose:
+- Avoid manual loops
+- Safer and cleaner code
+
+===========================================================
+
+10. Copy / Assignment / Move 
+------------------------------------------------------
+What it is:
+Managing object copying and moving behavior.
+
+Where used:
+- Grade:
+  - copy constructor
+  - copy assignment
+- Student:
+  - copy constructor
+  - copy assignment
+
+Purpose:
+- Ensure correct duplication of internal state
+- Prevent shallow-copy bugs 
+
+Note:
+In this assignment I used std::vector → handles memory internally
+
+===========================================================
+
+11. Comparison Operators
+------------------------
+What it is:
+Allows object comparisons using >, <, ==, etc.
+
+Where used:
+- Grade:
+  - all comparisons based on score
+- Student:
+  - comparisons based on GPA
+
+Purpose:
+- Enable sorting and comparisons naturally
+
+===========================================================
+
+12. Stream Operator (<<)
+-------------------------
+What it is:
+Defines how object is printed to output streams.
+
+Where used:
+- Grade.cpp
+- Student.cpp
+
+Purpose:
+- Clean printing syntax:
+  cout << grade;
+
+Instead of:
+  grade.print()
+
+===========================================================
+
+13. Clamping (Data Validation)
+------------------------------
+What it is:
+Forcing values into valid range.
+
+Where used:
+- Grade::clamp()
+
+Rules:
+- score always stays in [0, 100]
+
+Purpose:
+- Prevent invalid grades
+- Maintain data integrity
+
+===========================================================
+
+14. std::vector
+---------------
+
+What it is:
+A dynamic array in C++ that can automatically grow or shrink in size.
+It manages memory internally and replaces manual new[] / delete[].
+
+Where used:
+- Student.hpp / Student.cpp
+  - std::vector<Grade> grades
+  - std::vector<Course> courses
+
+Purpose:
+- Store a flexible number of elements without manual memory management
+- Automatically handle resizing and memory cleanup
+- Provide safe indexed access with bounds checking (via .at() if used)
+- Enable use of STL algorithms (count_if, max_element, etc.)
+
+===========================================================
+16. Initializer List
+--------------------
+
+What it is:
+A C++ feature that initializes class members directly before the constructor body runs, using ":" syntax.
+
+Where used:
+- Grade.cpp
+  - Grade::Grade() : score(0.0)
+  - Grade::Grade(double score) : score(score)
+
+- Student.cpp
+  - Student constructors use initializer lists for:
+    name, id, capacity, vectors
+
+Purpose:
+- More efficient than assigning inside constructor body
+- Required for const members and references
+- Ensures members are constructed directly (not default-then-assigned)
+- Improves performance and correctness
+
+===========================================================
+End of Notes
+===========================================================

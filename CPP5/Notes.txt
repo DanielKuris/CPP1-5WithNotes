@@ -1,0 +1,421 @@
+The creation of these notes involved generating using LLM by this prompt text:
+
+" I want a txt file that fully covers each term and specifically where it is used:
+Deep Copy - what it is, used in (file x, func y)
+Conversion Operators - explanation + usage locations
+Operator Overloading ...
+Dynamic Memory ...
+Composition ...
+"
+
+===========================================================
+
+# Complex System — Concept Coverage Notes
+
+1. Deep Copy
+
+---
+
+What it is:
+Creating an independent copy of dynamically allocated data so objects do not share memory.
+
+Where used:
+
+* ComplexArray.hpp / ComplexArray.cpp
+
+  * ComplexArray(const ComplexArray& other)
+  * ComplexArray& operator=(const ComplexArray& other)
+
+Purpose:
+
+* Prevent shared ownership bugs
+* Avoid double delete issues
+* Ensure full independence between objects
+
+===========================================================
+
+2. Dynamic Memory (new[] / delete[])
+
+---
+
+What it is:
+Manual memory allocation and deallocation at runtime.
+
+Where used:
+
+* ComplexArray.cpp
+
+  * new Complex[capacity]
+  * delete[] data
+  * resize()
+
+Purpose:
+
+* Build resizable array structure
+* Control memory manually instead of STL containers
+
+Rule:
+
+* new[] must match delete[]
+
+===========================================================
+
+3. Conversion Operators (explicit)
+
+---
+
+What it is:
+Operators that convert an object into another type safely.
+
+Where used:
+
+* Complex.hpp / Complex.cpp
+
+  * explicit operator double()
+  * explicit operator bool()
+  * explicit operator std::string()
+
+Purpose:
+
+* Controlled type conversion
+* Prevent implicit conversions
+
+Usage:
+
+* (double)c
+* (std::string)c
+* if ((bool)c)
+
+===========================================================
+
+4. Operator Overloading
+
+---
+
+What it is:
+Redefining operators for custom types.
+
+Where used:
+
+* Complex:
+  +, -, *, /, ==, !=, <, >
+* ComplexArray:
+  +, [], ==, !=, <<
+
+Purpose:
+
+* Make objects behave like built-in types
+* Enable mathematical syntax
+
+===========================================================
+
+5. Composition
+
+---
+
+What it is:
+A class containing or managing another type.
+
+Where used:
+
+* ComplexArray contains:
+
+  * Complex* data (array of Complex objects)
+
+Purpose:
+
+* Build higher-level structure from smaller objects
+
+===========================================================
+
+6. Friend Functions
+
+---
+
+What it is:
+Functions allowed to access private members.
+
+Where used:
+
+* Complex:
+
+  * distance(const Complex&, const Complex&)
+  * operator<<
+
+Purpose:
+
+* Allow external logic with internal access
+* Enable stream output and math utilities
+
+===========================================================
+
+7. Static Members
+
+---
+
+What it is:
+Shared variables across all instances.
+
+Where used:
+
+* Complex:
+
+  * totalCreated
+  * currentCount
+* ComplexArray:
+
+  * totalCreated
+  * currentCount
+
+Purpose:
+
+* Track global object statistics
+
+===========================================================
+
+8. Inline vs Outline
+
+---
+
+What it is:
+
+Inline:
+
+* Functions defined in .hpp
+
+Outline:
+
+* Functions defined in .cpp
+
+Where used:
+Inline:
+
+* getters (real, imag, size, capacity)
+* static getters
+
+Outline:
+
+* resize()
+* operators
+* arithmetic logic
+
+Purpose:
+
+* Inline → performance + simplicity
+* Outline → readability + separation
+
+===========================================================
+
+9. Rule of Three
+
+---
+
+What it is:
+If a class uses dynamic memory, it must implement:
+
+1. Copy constructor
+2. Copy assignment operator
+3. Destructor
+
+Where used:
+
+* ComplexArray
+
+Purpose:
+
+* Prevent memory leaks
+* Ensure correct copying behavior
+
+===========================================================
+
+10. STL Algorithms
+
+---
+
+What it is:
+Standard library functions like std::sqrt, std::min, std::max.
+
+Where used:
+
+* Complex:
+
+  * std::sqrt (magnitude)
+* ComplexArray:
+
+  * comparisons and utilities
+
+Purpose:
+
+* Avoid manual math implementations
+
+===========================================================
+
+11. Initialization Lists
+
+---
+
+What it is:
+Direct member initialization before constructor body.
+
+Where used:
+
+* Complex constructors
+* ComplexArray constructors
+
+Purpose:
+
+* Faster initialization
+* Required for some members
+
+===========================================================
+
+12. Object Lifetime Management
+
+---
+
+What it is:
+Tracking creation/destruction of objects.
+
+Where used:
+
+* Complex static counters
+* ComplexArray static counters
+
+Purpose:
+
+* Debug memory correctness
+* Ensure proper destructor calls
+
+===========================================================
+
+# End of Notes
+
+
+
+# Generated + Asked Questions
+
+---
+
+## 1. Inline Functions
+
+**Why are some functions defined inline in the .hpp instead of .cpp?**
+Because they are small (getters/setters), so inline avoids function-call overhead and keeps code simpler.
+
+---
+
+## 2. delete vs delete[]
+
+**What happens if you use `delete` instead of `delete[]`?**
+Undefined behavior: only the first object is properly destroyed, memory leaks / corruption occur.
+
+---
+
+## 3. Deep Copy
+
+**Why is deep copy required in ComplexArray?**
+Because it owns dynamic memory; without deep copy, two objects would share the same array → double delete and crashes.
+
+---
+
+## 4. Self-Assignment
+
+**What breaks if operator= doesn’t handle self-assignment?**
+It may delete its own memory before copying, leading to data loss or crashes.
+
+---
+
+## 5. Resize Strategy
+
+**Why double capacity instead of +1 in resize()?**
+Doubling gives amortized O(1) insertion; +1 causes frequent reallocations and poor performance.
+
+---
+
+## 6. Copy Constructor
+
+**What if copy constructor doesn’t copy elements individually?**
+You’d only copy pointers/invalid state → shared memory issues or corrupted data.
+
+---
+
+## 7. operator[]
+
+**Why does operator[] return a reference?**
+So you can modify the element directly (arr[i] = value) instead of working on a copy.
+
+---
+
+## 8. Rule of Three
+
+**Why do we need both copy constructor and assignment operator?**
+Copy constructor handles creation of a new object; assignment operator handles replacing an existing one.
+
+---
+
+## 9. Destructor
+
+**What happens if destructor is missing/incorrect?**
+Memory leaks or dangling pointers because dynamically allocated memory is not freed.
+
+---
+
+## 10. Static Members
+
+**Why are static counters useful?**
+They track object lifecycle (created/alive counts), useful for debugging and memory correctness.
+
+---
+
+## 11. operator+ vs operator+=
+
+**Why does operator+ return a new object but operator+= modifies current one?**
+The operators are expected to behave similarily to the default + and +=. 
+Therefore "+" shouldn't modify the current object whereas "+=" should.
+
+---
+
+## 12. Copy Types
+
+**Difference between shallow and deep copy?**
+Shallow copy copies pointers (shared memory); deep copy duplicates actual memory.
+
+---
+
+## 13. Ordering Logic
+
+**Why does max() use operator> instead of comparing real/imag directly?**
+It uses magnitude abstraction, making comparisons consistent and reusable.
+Example:
+(10, 1)
+(3, 9)
+
+Which is bigger?
+
+real-only: 10 > 3 → first wins
+imag-only: 9 > 1 → second wins
+
+No single answer.
+Therefore this is used:
+double Complex::magnitude() const
+{
+    return std::sqrt(real * real + imag * imag);
+}
+
+---
+## 14. Explicit Conversion
+
+**Why is explicit conversion needed?**
+To prevent accidental implicit conversions that could lead to unexpected behavior or bugs. 
+It forces the programmer to clearly specify when a `Complex` should be converted into 
+another type like `double`, `bool`, or `std::string`, making the code safer and more readable.
+
+**Example:**
+
+Complex c(3, 4);
+
+double x = (double)c;        // OK: explicit conversion
+std::string s = (string)c;   // OK
+
+double y = c;                // ERROR: implicit conversion not allowed
+if (c) { }                   // OK: allowed in boolean context
+

@@ -1,0 +1,65 @@
+The creation of these notes involved generating using LLM by this prompt text:
+
+" I want to add a txt file that fully covers each terms and specifically where it is used:
+Namespace - what it is, used in (file x, func y)
+Span - what it is, used in (file x, func y), reasoning for usage "
+
+Utils & Span Concept Coverage Notes
+===================================
+
+1. Namespace
+------------
+
+What it is:
+A namespace is a C++ language feature used to *organize code* and prevent naming conflicts between functions, classes, variables, and other identifiers.
+
+Where used:
+- Utils.cpp
+  - namespace Utils
+
+Functions inside namespace:
+- findClosestToOrigin
+- createCircle
+- calculateAverage
+
+Additional namespace usage:
+- Geometry::Point
+- Geometry::Circle
+- Geometry::distance
+
+Purpose:
+- Group related utility functions together
+- Avoid collisions with functions that may exist in other files/modules
+- Improve readability and modularity
+
+Example:
+Utils::calculateAverage(...)
+Geometry::distance(...)
+
+===========================================================
+
+2. std::span
+------------
+
+What it is:
+std::span is a lightweight non-owning view over a contiguous sequence of objects such as arrays or pointer-based memory.
+
+Where used:
+- Utils.cpp
+
+Function:
+- findClosestToOrigin
+- calculateAverage
+
+Purpose in function:
+Creates a safe iterable view over the raw Point array.
+Solves pointer-arithmetic issue by avoiding manual indexing.
+
+Example:
+  for (double val : spanArr) {
+        sum += val;
+    }
+
+===========================================================
+
+End of Notes

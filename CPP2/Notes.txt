@@ -1,0 +1,394 @@
+The creation of these notes involved generating using LLM by this prompt text:
+
+" I want a Notes.txt file that explains:
+1. The core idea of the assignment
+2. Each important C++ concept used, its purpose, and where it appears in the project files
+3. Inline vs outline functions and when/why each is used "
+
+Music Library Management System — Concept Coverage Notes
+========================================================
+
+1. Core Idea of the Assignment
+------------------------------
+
+This assignment implements a complete Music Library Management System using C++ with multiple interacting classes.
+
+System Structure:
+- Song → represents a single music track
+- Playlist → manages a dynamic collection of Song objects
+- MusicLibrary → manages multiple Playlist objects
+
+Overall Goal:
+To demonstrate advanced C++ concepts by building a hierarchical system with:
+- dynamic memory management
+- deep copying
+- move semantics
+- static tracking
+- encapsulation
+- proper resource cleanup
+
+Key Design Idea:
+Each layer owns dynamic memory:
+- MusicLibrary → owns Playlist*
+- Playlist → owns Song*
+- Song → owns simple data (no dynamic memory)
+
+========================================================
+
+2. Core C++ Concepts Used (with usage in files)
+------------------------------------------------
+
+2.1 Namespace
+-------------
+What it is:
+A scope that groups related code and prevents name conflicts.
+
+Where used:
+- Song.hpp / Song.cpp → namespace music
+- Playlist.hpp / Playlist.cpp → namespace music
+- MusicLibrary.hpp / MusicLibrary.cpp → namespace music
+
+========================================================
+
+2.2 Classes and Encapsulation
+-----------------------------
+What it is:
+A class bundles data + behavior together while (encapsulation:) restricting direct access to internal data.
+
+Where used:
+- Song class → Song.hpp / Song.cpp
+- Playlist class → Playlist.hpp / Playlist.cpp
+- MusicLibrary class → MusicLibrary.hpp / MusicLibrary.cpp
+
+Purpose:
+- Encapsulate data (title, songs, playlists)
+- Control access using public/private
+- Ensure safe manipulation of internal state
+
+========================================================
+
+2.3 Dynamic Memory Allocation (new/delete)
+------------------------------------------
+What it is:
+Manual memory management using heap allocation.
+
+Where used:
+- Playlist:
+  Song** songs (dynamic array of Song pointers)
+
+- MusicLibrary:
+  Playlist** playlists (dynamic array of Playlist pointers)
+
+Purpose:
+- Allow flexible resizing
+- Store unknown number of songs/playlists at runtime
+
+Important operations:
+- new Song / new Playlist
+- delete Song / delete Playlist
+- delete[] arrays
+
+========================================================
+
+2.4 Resize (Dynamic Arrays)
+---------------------------
+What it is:
+Manually growing an array by allocating a bigger one and copying elements.
+
+Where used:
+- Playlist::resize() (Playlist.cpp)
+- MusicLibrary::resize() (MusicLibrary.cpp)
+
+Purpose:
+- Maintain dynamic behavior similar to vector
+
+Steps:
+1. allocate new bigger array
+2. copy old pointers
+3. delete old array
+4. replace pointer
+
+========================================================
+
+2.5 Constructors (Default, Parameterized, Copy, Move)
+-----------------------------------------------------
+
+Where used:
+- Song.cpp
+- Playlist.cpp
+- MusicLibrary.cpp
+
+Types:
+
+Default Constructor:
+- Song()
+- Playlist()
+- MusicLibrary()
+
+Purpose:
+Create initial objects, given no additional paramaters.
+
+--------------------------------------
+
+Parameterized Constructor:
+- Song(title, artist, duration)
+- Playlist(name, capacity)
+- MusicLibrary(owner, capacity)
+
+Purpose:
+Initialize with user-defined values.
+
+--------------------------------------
+
+Copy Constructor (Deep Copy):
+- Playlist(const Playlist&)
+- MusicLibrary(const MusicLibrary&)
+- Song(const Song&)
+
+Purpose:
+Create independent copies.
+
+Important:
+- Playlist deep-copies Song objects
+- MusicLibrary deep-copies Playlist objects
+
+--------------------------------------
+
+Move Constructor:
+- Playlist(Playlist&&)
+- MusicLibrary(MusicLibrary&&)
+- Song(Song&&)
+
+Purpose:
+Transfer ownership of resources instead of copying.
+
+========================================================
+
+2.6 Copy Assignment / Move Assignment
+-------------------------------------
+Where used:
+- Song.cpp
+- Playlist.cpp
+- MusicLibrary.cpp
+
+e.g: 
+Copy Assignment: Song a; Song b; a=b; (Where b has lvalue, ie; it is not temporary)
+Move Assignment: Song a; a = Song(); (Where Song() has rvalue, ie; it is temporary)
+
+Purpose:
+Handle assignment between existing objects.
+
+- Self-assignment check required
+
+========================================================
+
+2.7 Destructor
+--------------
+What it is:
+Function that runs when object is destroyed.
+
+Where used:
+- Song::~Song
+- Playlist::~Playlist
+- MusicLibrary::~MusicLibrary
+
+Purpose:
+- Free dynamic memory
+- Prevent memory leaks
+- Ensure proper cleanup of nested objects
+
+Critical behavior:
+- MusicLibrary deletes Playlist objects
+- Playlist deletes Song objects
+
+========================================================
+
+2.8 Static Members
+------------------
+What it is:
+A variable shared across all instances of a class.
+
+Where used:
+
+Song:
+- static int songCount
+
+Playlist:
+- static int totalPlaylistsCreated
+
+MusicLibrary:
+- static int totalSongsAddedEver
+
+Purpose:
+Track global statistics across all objects.
+
+========================================================
+
+2.9 Inline vs Outline Functions
+-------------------------------
+
+INLINE FUNCTIONS
+----------------
+What it is:
+Functions defined inside the header file.
+
+Where used:
+Song.hpp:
+- getTitle()
+- getArtist()
+- getDuration()
+
+Playlist.hpp:
+- getName()
+- getCount()
+- getCapacity()
+- isEmpty()
+
+MusicLibrary.hpp:
+- getOwnerName()
+- getPlaylistCount()
+
+Why used:
+- Very small functions
+- Reduce function call overhead
+- Improve performance
+- Allow compiler optimizations
+
+--------------------------------------
+
+OUTLINE FUNCTIONS
+------------------
+What it is:
+Functions declared in .hpp and defined in .cpp
+
+Where used:
+- All constructors
+- Destructors
+- resize()
+- addSong(), removeSong()
+- createPlaylist(), removePlaylist()
+- findSong(), findPlaylist()
+
+Why used:
+- Complex logic
+- Improves code organization
+- Reduces header bloat
+- Separates interface from implementation
+
+========================================================
+
+Asked Questions about this assignment:
+================
+
+1. Why are some functions written directly in the .hpp file (e.g. getTitle)?
+
+Answer:
+These are inline functions.
+
+Reason:
+- They are very small (usually just returning a member variable)
+- Avoid function call overhead
+- Allow compiler optimization
+- Keep simple logic in the header for readability
+
+Example:
+std::string getTitle() const { return title; }
+
+These functions are safe to define in the header because they do not contain complex logic or memory management.
+
+===========================================================
+
+2. What would happen if we used delete instead of delete[]?
+
+Answer:
+Undefined behavior.
+
+Reason:
+- delete is used for single objects
+- delete[] is used for arrays
+
+If you use delete[] incorrectly:
+- destructors may not be called correctly for all elements
+- memory may not be fully freed
+- heap corruption can occur
+- program may crash or behave unpredictably
+
+Example from assignment:
+Playlist uses Song** songs = new Song*[capacity];
+So must use: delete[] songs;
+
+===========================================================
+
+3. What would happen if createPlaylist returned a pointer instead of a reference?
+
+Answer:
+It would still work, but design and safety would change.
+
+Differences:
+
+Returning reference (current design):
+Playlist& createPlaylist(...)
+- object is guaranteed to exist inside MusicLibrary
+- no null checks needed
+- clear ownership
+
+Returning pointer:
+Playlist* createPlaylist(...)
+- could return nullptr (error handling needed)
+- ownership semantics less clear
+
+Conclusion:
+Reference is preferred because the playlist is owned by the MusicLibrary and always exists after creation.
+
+===========================================================
+
+4. How does the destructor work?
+
+Answer:
+A destructor is a special function that runs automatically when an object is destroyed.
+
+In this assignment it ensures proper cleanup of dynamic memory.
+
+Order of destruction:
+
+MusicLibrary:
+- deletes each Playlist object
+- then deletes the Playlist array
+
+Playlist:
+- deletes each Song object
+- then deletes the Song array
+
+Song:
+- decrements static song counter
+
+Note:
+This is called cascading destruction:
+MusicLibrary → Playlist → Song
+
+Purpose:
+- prevent memory leaks
+- free heap memory correctly
+- maintain correct object counts
+
+===========================================================
+
+5. What is the difference between the two removeSong functions?
+
+Answer:
+They are overloaded functions with different parameters.
+
+1. Remove by index:
+bool removeSong(int index)
+- removes song at a specific position
+- fast direct access (O(1) + shifting)
+
+2. Remove by title and artist:
+bool removeSong(const std::string& title, const std::string& artist)
+- searches for a song first
+- removes based on logical identity
+- slower (O(n) search)
+
+===========================================================
+
+End of Notes

@@ -1,0 +1,316 @@
+The creation of these notes involved generating using LLM by this prompt text:
+
+" I want to add a txt file that fully covers each term and specifically where it is used:
+Encapsulation - what it is, used in (file x, func y)
+Composition ...
+Inline vs Outline ...
+"
+
+===========================================================
+
+Library System — Concept Coverage Notes
+======================================
+
+1. Composition
+--------------
+What it is:
+A relationship where one class contains another object as a member (HAS-A relationship).
+
+Where used:
+- Book.hpp
+  - class Book contains: Author author
+- LibraryCard.hpp
+  - class LibraryCard contains: Book* borrowedBooks (dynamic array of Book objects)
+
+===========================================================
+
+2. Dynamic Memory Management (new / delete / delete[])
+-------------------------------------------------------
+What it is:
+Manual memory allocation and deallocation at runtime.
+
+Where used:
+- LibraryCard.cpp
+  - new Book[capacity]
+  - delete[] borrowedBooks
+  - resize(), setCapacity(), clear()
+
+Purpose:
+Allow flexible array sizes that change during runtime.
+
+Key rule:
+- new T[]  → must use delete[]
+- new T    → must use delete
+
+If mismatched:
+- Undefined behavior
+- Memory corruption
+- Crashes
+
+===========================================================
+
+3. Encapsulation
+----------------
+What it is:
+Restricting direct access to data and forcing controlled access through methods.
+
+Where used:
+- Book.hpp
+  - private: title, author, isbn, pages, category
+- LibraryCard.hpp
+  - private: memberName, memberID, borrowedBooks, borrowCount, capacity
+
+Purpose:
+- Protect object integrity
+- Prevent invalid states
+- Force controlled modification via setters/getters
+
+===========================================================
+
+4. Inline vs Outline Functions
+------------------------------
+What it is:
+
+Inline:
+- Function defined inside header (.hpp)
+
+Outline:
+- Function defined in .cpp file
+
+Where used:
+- Book.hpp / LibraryCard.hpp
+  Inline getters like:
+  - getTitle()
+  - getBorrowCount()
+  - getCapacity()
+
+- Book.cpp / LibraryCard.cpp
+  Outline methods like:
+  - resize()
+  - borrowBook()
+  - returnBook()
+  - print()
+
+Why inline is used:
+- Very small functions
+- Faster execution (compiler can optimize away function call)
+- Reduces overhead
+
+Why outline is used:
+- Complex logic
+- Improves readability
+- Reduces header recompilation
+- Keeps headers clean
+
+===========================================================
+
+5. Copy Constructor
+-------------------
+What it is:
+Creates a new object as a copy of another existing object.
+
+Where used:
+- Book(const Book& other)
+- LibraryCard(const LibraryCard& other)
+
+Purpose:
+Ensure deep copy of objects.
+
+===========================================================
+
+6. Copy Assignment Operator
+---------------------------
+What it is:
+Assigns values from one existing object to another existing object.
+
+Where used:
+- Book::operator=
+- LibraryCard::operator=
+
+Purpose:
+- Replace existing data safely
+- Must handle self-assignment
+- Must clean old memory before copying
+
+===========================================================
+
+7. Move Semantics (Move Constructor / Move Assignment)
+------------------------------------------------------
+What it is:
+Transfers ownership of resources instead of copying them.
+
+Where used:
+- Book(Book&& other)
+- Book::operator=(Book&&)
+- LibraryCard(LibraryCard&&)
+- LibraryCard::operator=(LibraryCard&&)
+
+Purpose:
+- "Steal resources instead of duplicating"
+
+After move:
+- source object must be left in valid empty state
+
+===========================================================
+
+8. Static Members
+-----------------
+What it is:
+Variables shared across all instances of a class.
+
+Where used:
+- Book:
+  - totalBooksCreated
+  - currentBookCount
+- Author:
+  - totalAuthorsCreated
+- LibraryCard:
+  - totalCardsIssued
+
+Purpose:
+- Track global statistics
+- Not tied to a single object
+
+===========================================================
+
+9. Reference Return
+-------------------
+What it is:
+A function returns a reference to an internal object.
+
+Where used:
+- LibraryCard (potential usage patterns)
+- Book getters returning internal Author reference
+
+Purpose:
+- Avoid copying large objects
+- Allow direct modification of internal data
+
+===========================================================
+
+10. Friend Functions
+--------------------
+What it is:
+Functions allowed to access private members of a class.
+
+Where used:
+- Book:
+  - compareByPages
+  - haveSameAuthor
+- LibraryCard:
+  - compareByBorrowCount
+
+Purpose:
+- Enable external comparison logic
+- Avoid exposing internal fields publicly
+
+Note:
+Why use friend functions?
+
+Friend functions are used when an operation needs access to private data but doesn’t naturally belong to one class.
+They keep data encapsulated while allowing external logic (like comparing two objects).
+Useful for symmetric operations involving two objects (e.g., comparing books).
+
+===========================================================
+
+11. span (std::span)
+--------------------
+What it is:
+A lightweight view over an array (pointer + size).
+
+Where used:
+- LibraryCard.cpp
+  - spans over borrowedBooks array
+  - spans for copying and iterating
+
+Purpose:
+Replace raw pointer arithmetic.
+
+Benefits:
+- safer iteration (knows size)
+- prevents out-of-bounds errors
+- cleaner loops
+- no ownership (just view)
+
+Example usage pattern:
+- span<Book> books(borrowedBooks, borrowCount)
+
+Note: 
+In this assignment I used "advance" which belongs to std:: and moves an iterator, such as span's begin(), by a certain amount of steps.
+
+===========================================================
+
+12. Array Bounds & Safe Iteration
+---------------------------------
+What it is:
+Ensuring loops never access invalid memory.
+
+Where used:
+- LibraryCard loops
+- Book array copying
+
+Purpose:
+Avoid undefined behavior.
+
+How achieved:
+- using borrowCount / capacity
+- using std::span
+- careful index checks
+
+===========================================================
+
+13. Function Overloading
+------------------------
+What it is:
+Multiple functions with same name but different parameters.
+
+Where used:
+- Book:
+  - setAuthor(string)
+  - setAuthor(const Author&)
+
+- LibraryCard:
+  - returnBook(int index)
+  - returnBook(const string& name)
+
+Purpose:
+Provide multiple ways to perform same logical action.
+
+===========================================================
+
+14. Object Lifetime Management
+------------------------------
+What it is:
+Controlling creation, copying, moving, and destruction of objects.
+
+Where used:
+- ALL classes (Book, Author, LibraryCard)
+
+Key idea:
+- Constructors → allocate/init
+- Destructor → cleanup memory
+- Copy → duplicate safely
+- Move → transfer ownership
+
+===========================================================
+15. Initializer List
+--------------------
+
+What it is:
+A C++ feature that initializes class members directly before the constructor body runs, using ":" syntax.
+
+Where used:
+
+- Book.cpp / LibraryCard.cpp 
+  - initializing members like title, author, capacity, pointers
+
+Purpose:
+- More efficient than assigning inside constructor body
+- Required for const members and references
+- Ensures members are constructed directly (not default-then-assigned)
+- Improves performance and correctness
+
+===========================================================
+
+End of Notes
+===========================================================
